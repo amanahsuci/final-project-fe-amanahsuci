@@ -10,7 +10,7 @@ interface ComingSoonCardProps {
 
 const ComingSoonCard: React.FC<ComingSoonCardProps> = ({ movie, className = '' }) => {
     return (
-        <div className={`bg-white rounded-lg shadow-md overflow-hidden hover:shadow-lg transition-shadow duration-300 w-[180px] ${className}`}>
+        <div className={`bg-white rounded-lg shadow-md overflow-hidden hover:shadow-lg transition-shadow duration-300 w-full max-w-[180px] sm:max-w-[200px] md:max-w-[220px] lg:max-w-[240px] ${className}`}>
             <div className="group relative aspect-[2/3] w-full">
                 <Image
                     src={movie.poster}

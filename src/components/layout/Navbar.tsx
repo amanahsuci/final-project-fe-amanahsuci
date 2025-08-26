@@ -56,7 +56,7 @@ const Navbar: React.FC = () => {
                     <div className="md:hidden">
                         <button
                             onClick={() => setIsMenuOpen(!isMenuOpen)}
-                            className="text-gray-400 hover:text-white hover:bg-gray-700 p-2 rounded-md"
+                            className="text-gray-400 hover:text-white hover:bg-neutral-400 p-2 rounded-md"
                         >
                             <svg 
                                 className="h-6 w-6" 

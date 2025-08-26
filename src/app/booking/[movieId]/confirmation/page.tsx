@@ -29,6 +29,7 @@ interface ConfirmationData {
     finalAmount: number;
     discount: number;
     promoCode: string | null;
+    backendBookingId?: number;
 }
 
 const ConfirmationPage = () => {
@@ -56,12 +57,54 @@ const ConfirmationPage = () => {
     }, [searchParams, router]);
 
     const downloadTicket = () => {
-        alert('Ticket download feature will be implemented soon!');
+        if (!confirmationData) return;
+        
+        const ticketContent = `
+    MOVIE TICKET
+    ================
+    Booking ID: ${confirmationData.bookingId}
+    Movie: ${confirmationData.movieTitle}
+    Cinema: ${confirmationData.cinemaName}
+    Location: ${confirmationData.cinemaLocation}
+    Date: ${new Date().toLocaleDateString('id-ID')}
+    Time: ${confirmationData.showtime}
+    Cinema Type: ${confirmationData.cinemaType}
+    Seats: ${confirmationData.selectedSeats.map(s => s.id).join(', ')}
+    Total: Rp${confirmationData.finalAmount.toLocaleString('id-ID')}
+    Payment: ${confirmationData.paymentMethod}
+    ================
+    Present this ticket at cinema entrance
+        `;
+        
+        // create and download file
+        const blob = new Blob([ticketContent], { type: 'text/plain' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `ticket-${confirmationData.bookingId}.txt`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
     };
 
-    const sendToEmail = () => {
-        if (confirmationData?.customerData?.email) {
-            alert(`Ticket will be sent to ${confirmationData.customerData.email}`);
+    const sendToEmail = async () => {
+        if (!confirmationData?.customerData?.email) return;
+        
+        try {
+            // TODO: implement actual email service later
+            // const emailData = {
+            //     email: confirmationData.customerData.email,
+            //     bookingId: confirmationData.backendBookingId,
+            //     ticketData: confirmationData
+            // };
+            // await emailService.sendTicket(emailData);
+            
+            // show success message for now
+            alert(`Ticket confirmation will be sent to ${confirmationData.customerData.email}`);
+        } catch (error) {
+            console.error('Error sending email:', error);
+            alert('Failed to send email. Please try again later.');
         }
     };
 

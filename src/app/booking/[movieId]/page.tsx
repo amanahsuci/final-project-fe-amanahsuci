@@ -5,22 +5,29 @@ import Footer from '@/components/layout/Footer';
 import BackButton from '@/components/button/BackButton';
 import { useParams, useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
-import { getMovieById } from '@/assets/movies';
-import { MovieAsset } from '@/types';
-import { cinemas, getShowtimesByCinemaType } from '@/data/cinema';
+import { getMovieById, showtimesService, cinemasService } from '@/services/apiService';
 
 const BookingPage = () => {
   const params = useParams();
   const router = useRouter();
   const movieId = params?.movieId as string;
-  const [movie, setMovie] = useState<MovieAsset | null>(null);
+  
+  // Backend data states
+  const [movie, setMovie] = useState<any | null>(null);
+  const [cinemas, setCinemas] = useState<any[]>([]);
+  const [showtimes, setShowtimes] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
+  
+  // UI states
   const [selectedDate, setSelectedDate] = useState('');
   const [selectedShowtime, setSelectedShowtime] = useState<{
+    id: string;
     time: string;
-    cinemaTypeId: string;
+    cinemaId: string;
     cinemaName: string;
     cinemaLocation: string;
+    cinemaType: string;
     price: number;
   } | null>(null);
 
@@ -42,27 +49,54 @@ const BookingPage = () => {
       console.error('No movieId found in URL');
       return;
     }
-    const data = getMovieById(movieId);
-    setMovie(data || null);
-    setLoading(false);
-
-    const todayISO = new Date().toISOString().split('T')[0];
-    setSelectedDate(todayISO);
+    loadData();
   }, [movieId]);
 
-  const handleShowtimeClick = (
-    showtime: string,
-    cinemaTypeId: string,
-    cinemaName: string,
-    cinemaLocation: string,
-    price: number
-  ) => {
+  const loadData = async () => {
+    try {
+      setLoading(true);
+      setError('');
+
+      // Load movie detail dari backend
+      const movieData = await getMovieById(movieId);
+      const movieResult = movieData.data || movieData;
+      setMovie(movieResult);
+
+      // Load cinemas dari backend
+      const cinemasData = await cinemasService.getAll();
+      const cinemasResult = cinemasData.data || cinemasData;
+      setCinemas(cinemasResult);
+
+      // Load showtimes untuk movie ini
+      const showtimesData = await showtimesService.getByMovie(parseInt(movieId));
+      const showtimesResult = showtimesData.data || showtimesData;
+      setShowtimes(showtimesResult);
+
+      // Set default date
+      const todayISO = new Date().toISOString().split('T')[0];
+      setSelectedDate(todayISO);
+
+    } catch (err: any) {
+      console.error('Error loading data:', err);
+      setError(err.message || 'Failed to load data');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleShowtimeClick = (showtime: any) => {
+    // Cari cinema berdasarkan showtime
+    const cinema = cinemas.find(c => c.id === showtime.cinema_id);
+    if (!cinema) return;
+
     setSelectedShowtime({
-      time: showtime,
-      cinemaTypeId,
-      cinemaName,
-      cinemaLocation,
-      price
+      id: showtime.id.toString(),
+      time: showtime.time,
+      cinemaId: cinema.id.toString(),
+      cinemaName: cinema.name,
+      cinemaLocation: cinema.location,
+      cinemaType: showtime.cinema_type || 'Regular', // Sesuaikan dengan struktur backend
+      price: showtime.price
     });
   };
 
@@ -74,14 +108,49 @@ const BookingPage = () => {
       cinema: selectedShowtime.cinemaName,
       location: selectedShowtime.cinemaLocation,
       time: selectedShowtime.time,
-      type: selectedShowtime.cinemaTypeId,
-      date: selectedDate
+      type: selectedShowtime.cinemaType,
+      date: selectedDate,
+      showtimeId: selectedShowtime.id,
+      price: selectedShowtime.price.toString()
     });
 
     router.push(`/booking/${movieId}/seats?${params.toString()}`);
   };
 
-  if (loading || !movie) return <div>Loading...</div>;
+  if (loading) return (
+    <div className="min-h-screen flex items-center justify-center bg-black">
+      <div className="text-center">
+        <div className="animate-spin rounded-full h-32 w-32 border-b-2 border-blue-500 mx-auto mb-4"></div>
+        <p className="text-white">Loading booking page...</p>
+      </div>
+    </div>
+  );
+
+  if (error) return (
+    <div className="min-h-screen flex items-center justify-center bg-black">
+      <div className="text-center text-white">
+        <h2 className="text-2xl font-bold mb-4">Error Loading Data</h2>
+        <p className="mb-4">{error}</p>
+        <button 
+          onClick={loadData}
+          className="px-4 py-2 bg-blue-600 text-white rounded hover:bg-blue-700"
+        >
+          Retry
+        </button>
+      </div>
+    </div>
+  );
+
+  if (!movie) return (
+    <div className="min-h-screen flex items-center justify-center bg-black">
+      <div className="text-center text-white">
+        <h2 className="text-2xl font-bold mb-4">Movie Not Found</h2>
+        <button onClick={() => router.push('/movies')} className="px-4 py-2 bg-blue-600 text-white rounded hover:bg-blue-700">
+          Back to Movies
+        </button>
+      </div>
+    </div>
+  );
 
   return (
     <>
@@ -91,7 +160,7 @@ const BookingPage = () => {
         {/* Movie Detail */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-8 items-start">
           <img
-            src={typeof movie.poster === 'string' ? movie.poster : movie.poster?.src}
+            src={movie.poster || '/default-poster.jpg'}
             alt={movie.title}
             className="w-32 md:w-52 h-auto rounded shadow-lg"
           />
@@ -100,7 +169,7 @@ const BookingPage = () => {
             <br />
             <p className="text-xl font-medium text-stone-300"><strong>Rating:</strong> {movie.rating}</p>
             <p className="text-xl font-medium text-stone-300"><strong>Duration:</strong> {movie.duration} minutes</p>
-            <p className="text-xl font-medium text-stone-300"><strong>Genre:</strong> {movie.genre.join(', ')}</p>
+            <p className="text-xl font-medium text-stone-300"><strong>Genre:</strong> {Array.isArray(movie.genre) ? movie.genre.join(', ') : movie.genre}</p>
           </div>
         </div>
 
@@ -121,11 +190,10 @@ const BookingPage = () => {
               return (
                 <button
                   key={iso}
-                  onClick={() => isToday && setSelectedDate(iso)}
-                  disabled={!isToday}
+                  onClick={() => setSelectedDate(iso)}
                   className={`px-4 py-2 font-semibold border 
                     ${isSelected ? 'bg-stone-400 text-stone-600' : 'bg-gray-300 text-stone-700'}
-                    ${!isToday ? 'opacity-50 cursor-not-allowed' :'hover:bg-stone-500 hover:text-stone-300'}
+                    hover:bg-stone-500 hover:text-stone-300
                   `}
                 >
                   {label}
@@ -135,38 +203,37 @@ const BookingPage = () => {
           </div>
 
           <h2 className="text-lg font-semibold mb-2">Choose your Cinema & Showtime</h2>
-          <div className="space-y-8">
-            {cinemas.map((cinema) => (
-              <div key={cinema.id} className="mt-8 border-b pb-4">
-                <h3 className="text-xl font-bold mb-1">{cinema.name}</h3>
-                <p className="text-stone-500 text-lg font-semibold mb-3">{cinema.location}</p>
+          
+          {/* Loading atau Error untuk showtimes */}
+          {showtimes.length === 0 ? (
+            <div className="text-center py-8">
+              <p className="text-stone-400">No showtimes available for this movie on selected date.</p>
+            </div>
+          ) : (
+            <div className="space-y-8">
+              {cinemas.map((cinema) => {
+                // Filter showtimes untuk cinema ini dan tanggal yang dipilih
+                const cinemaShowtimes = showtimes.filter(st => 
+                  st.cinema_id === cinema.id && 
+                  (st.date === selectedDate || !st.date) // Handle jika backend tidak punya field date
+                );
 
-                {cinema.cinemaTypes.map((type) => {
-                  const typeShowtimes = getShowtimesByCinemaType(type.id);
-                  return (
-                    <div key={type.id} className="mb-4">
-                      <div className="flex justify-between items-center mb-1">
-                        <span className="font-medium text-stone-300">{type.name}</span>
-                        <span className="text-lg text-stone-400">
-                          Rp{type.price.toLocaleString('id-ID')}
-                        </span>
-                      </div>
+                if (cinemaShowtimes.length === 0) return null;
+
+                return (
+                  <div key={cinema.id} className="mt-8 border-b pb-4">
+                    <h3 className="text-xl font-bold mb-1">{cinema.name}</h3>
+                    <p className="text-stone-500 text-lg font-semibold mb-3">{cinema.location}</p>
+
+                    <div className="mb-4">
                       <div className="flex flex-wrap gap-2">
-                        {typeShowtimes.map((showtime) => {
-                          const isSelected = selectedShowtime?.time === showtime.time && 
-                          selectedShowtime?.cinemaTypeId === type.id &&
-                          selectedShowtime?.cinemaName === cinema.name;
+                        {cinemaShowtimes.map((showtime) => {
+                          const isSelected = selectedShowtime?.id === showtime.id.toString();
                           
                           return (
                             <button
                               key={showtime.id}
-                              onClick={() => handleShowtimeClick(
-                                showtime.time,
-                                type.id,
-                                cinema.name,
-                                cinema.location,
-                                type.price
-                              )}
+                              onClick={() => handleShowtimeClick(showtime)}
                               className={`px-3 py-1 border text-md transition-colors duration-200 ${
                                 isSelected 
                                   ? 'bg-stone-300 text-stone-800 border-stone-400' 
@@ -174,16 +241,19 @@ const BookingPage = () => {
                               }`}
                             >
                               {showtime.time}
+                              <span className="ml-2 text-sm">
+                                Rp{showtime.price?.toLocaleString('id-ID') || '0'}
+                              </span>
                             </button>
                           );
                         })}
                       </div>
                     </div>
-                  );
-                })}
-              </div>
-            ))}
-          </div>
+                  </div>
+                );
+              })}
+            </div>
+          )}
         </div>
 
         {selectedShowtime && (

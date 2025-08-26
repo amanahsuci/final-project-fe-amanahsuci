@@ -52,6 +52,26 @@ export const moviesService = {
     }
 };
 
+export const getAllMovies = async () => {
+    try {
+        const res = await api.get("/movies"); 
+        return res.data;
+    } catch (error) {
+        console.error("❌ getAllMovies Error:", error);
+        throw error;
+    }
+};
+
+export const getMovieById = async (id: string) => {
+    try {
+        const res = await api.get(`/movies/${id}`);
+        return res.data;
+    } catch (error) {
+        console.error("❌ getMovieById Error:", error);
+        throw error;
+    }
+};
+
 export const cinemasService = {
     getAll: async () => {
         const response = await api.get('/cinemas');

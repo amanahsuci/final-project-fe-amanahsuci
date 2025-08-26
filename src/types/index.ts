@@ -1,7 +1,7 @@
 export interface MovieAsset {
     id: string;
     title: string;
-    poster: any; // Using 'any' to accommodate different image formats
+    poster: string; 
     genre: string[];
     duration?: number;
     rating?: string;

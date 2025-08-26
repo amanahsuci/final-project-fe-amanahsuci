@@ -3,6 +3,7 @@
 import React, { useState, useEffect } from 'react';
 import { useRouter, useSearchParams, useParams } from 'next/navigation';
 import Images from 'next/image';
+import { bookingsService } from '@/services/apiService';
 
 interface Seat {
     id: string;
@@ -37,7 +38,7 @@ const PaymentPage = () => {
     const [promoCode, setPromoCode] = useState('');
     const [discount, setDiscount] = useState(0);
     
-    // Guest form data
+    // guest form data
     const [guestData, setGuestData] = useState({
         fullName: '',
         email: '',
@@ -105,37 +106,57 @@ const PaymentPage = () => {
 
     const handlePayment = async () => {
         if (!bookingData) return;
-
-
+    
         if (checkoutType === 'guest') {
             if (!guestData.fullName || !guestData.email || !guestData.phone) {
                 alert('Please fill in all required fields.');
                 return;
             }
         }
-
+    
         setIsProcessing(true);
-
-        // Simulate payment processing
+    
         try {
-            await new Promise(resolve => setTimeout(resolve, 3000));
-            
-            const bookingId = `BK${Date.now()}`;
+            const bookingPayload = {
+                user_id: checkoutType === 'guest' ? null : 1, // auth context if login
+                movie_id: parseInt(movieId as string),
+                showtime_id: parseInt(searchParams.get('showtimeId') || '1'), // from URL params
+                seats: bookingData.selectedSeats.map(seat => seat.id), // array seats id
+                total_price: calculateTotal(),
+                booking_date: new Date().toISOString(),
+                status: 'confirmed',
+                payment_method: paymentMethod,
+                customer_data: checkoutType === 'guest' ? guestData : null,
+                promo_code: discount > 0 ? promoCode : null,
+                discount_amount: discount > 0 ? (calculateTotal() / (1 - discount) * discount) : 0
+            };
+    
+            console.log('Sending booking data:', bookingPayload);
+    
+            const result = await bookingsService.create(bookingPayload);
+            const booking = result.data || result;
             
             const confirmationData = {
                 ...bookingData,
-                bookingId,
+                bookingId: booking.id ? `BK${booking.id}` : `BK${Date.now()}`,
                 paymentMethod,
                 customerData: checkoutType === 'guest' ? guestData : null,
                 finalAmount: calculateTotal(),
                 discount,
-                promoCode: discount > 0 ? promoCode : null
+                promoCode: discount > 0 ? promoCode : null,
+                backendBookingId: booking.id 
             };
-
+    
             router.push(`/booking/${movieId}/confirmation?data=${encodeURIComponent(JSON.stringify(confirmationData))}`);
-        } catch (error) {
+            
+        } catch (error: any) {
             console.error('Payment error:', error);
-            alert('Payment failed. Please try again.');
+            
+            const errorMessage = error.response?.data?.message || 
+            error.message || 
+            'Payment failed. Please try again.';
+            
+            alert(errorMessage);
         } finally {
             setIsProcessing(false);
         }
