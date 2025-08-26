@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect } from 'react';
 import { useRouter, useSearchParams, useParams } from 'next/navigation';
+import Images from 'next/image';
 
 interface Seat {
     id: string;
@@ -76,7 +77,6 @@ const PaymentPage = () => {
     };
 
     const handleApplyPromo = () => {
-        // Simulasi promo code - bisa diganti dengan API call
         const validPromoCodes = {
             'STUDENT10': 0.1, // 10% discount
             'WEEKEND15': 0.15, // 15% discount
@@ -106,7 +106,7 @@ const PaymentPage = () => {
     const handlePayment = async () => {
         if (!bookingData) return;
 
-        // Validasi form guest jika checkout as guest
+
         if (checkoutType === 'guest') {
             if (!guestData.fullName || !guestData.email || !guestData.phone) {
                 alert('Please fill in all required fields.');
@@ -116,14 +116,12 @@ const PaymentPage = () => {
 
         setIsProcessing(true);
 
-        // Simulasi proses pembayaran
+        // Simulate payment processing
         try {
             await new Promise(resolve => setTimeout(resolve, 3000));
             
-            // Buat booking ID
             const bookingId = `BK${Date.now()}`;
             
-            // Data untuk halaman konfirmasi
             const confirmationData = {
                 ...bookingData,
                 bookingId,
@@ -134,7 +132,6 @@ const PaymentPage = () => {
                 promoCode: discount > 0 ? promoCode : null
             };
 
-            // Redirect ke halaman konfirmasi
             router.push(`/booking/${movieId}/confirmation?data=${encodeURIComponent(JSON.stringify(confirmationData))}`);
         } catch (error) {
             console.error('Payment error:', error);
@@ -298,39 +295,54 @@ const PaymentPage = () => {
                             <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
                                 <div 
                                     onClick={() => setPaymentMethod('qris')}
-                                    className={`p-4 border-2 cursor-pointer text-center transition-all ${
+                                    className={`p-4 border-2 cursor-pointer flex flex-col items-center justify-center text-center transition-all ${
                                         paymentMethod === 'qris' 
                                             ? 'border-stone-500 bg-stone-200' 
                                             : 'border-gray-300 hover:border-gray-400'
                                     }`}
                                 >
-                                    <div className="text-2xl mb-2">📱</div>
+                                    <Images
+                                        src="/payments/qris.png"
+                                        alt="QRIS"
+                                        width={48}
+                                        height={48}
+                                    />
                                     <h4 className="font-medium text-stone-700">QRIS</h4>
                                     <p className="text-sm text-gray-600">Scan & Pay</p>
                                 </div>
                                 
                                 <div 
                                     onClick={() => setPaymentMethod('ewallet')}
-                                    className={`p-4 border-2 cursor-pointer text-center transition-all ${
+                                    className={`p-4 border-2 cursor-pointer flex flex-col items-center justify-center text-center transition-all ${
                                         paymentMethod === 'ewallet' 
                                             ? 'border-stone-500 bg-stone-200' 
                                             : 'border-gray-300 hover:border-gray-400'
                                     }`}
                                 >
-                                    <div className="text-2xl mb-2">💰</div>
+                                    <Images
+                                        src="/payments/ewallet.png"
+                                        alt="E-Wallet"
+                                        width={48}
+                                        height={48} 
+                                    />
                                     <h4 className="font-medium text-stone-700">E-Wallet</h4>
                                     <p className="text-sm text-gray-600">GoPay, OVO, Dana</p>
                                 </div>
                                 
                                 <div 
                                     onClick={() => setPaymentMethod('bank')}
-                                    className={`p-4 border-2 cursor-pointer text-center transition-all ${
+                                    className={`p-4 border-2 cursor-pointer flex flex-col items-center justify-center text-center transition-all ${
                                         paymentMethod === 'bank' 
                                             ? 'border-stone-500 bg-stone-200' 
                                             : 'border-gray-300 hover:border-gray-400'
                                     }`}
                                 >
-                                    <div className="text-2xl mb-2">🏦</div>
+                                    <Images
+                                        src="/payments/bank.png"
+                                        alt="Bank Transfer"
+                                        width={48}
+                                        height={48} 
+                                    />
                                     <h4 className="font-medium text-stone-700">Bank Transfer</h4>
                                     <p className="text-sm text-gray-600">Virtual Account</p>
                                 </div>
@@ -372,8 +384,6 @@ const PaymentPage = () => {
                                 ))}
                             </div>
                         </div>
-
-                        {/* Price Breakdown */}
                         <div className="border-t border-gray-300 pt-4 mb-4 ">
                             <div className="space-y-2 text-sm text-stone-600">
                                 <div className="flex justify-between">
@@ -421,8 +431,6 @@ const PaymentPage = () => {
                             </div>
                             <p className="text-xs text-gray-500 mt-1">Try: STUDENT10, WEEKEND15, NEWUSER20</p>
                         </div>
-
-                        {/* Pay Button */}
                         <button
                             onClick={handlePayment}
                             disabled={isProcessing || (checkoutType === 'guest' && (!guestData.fullName || !guestData.email || !guestData.phone))}

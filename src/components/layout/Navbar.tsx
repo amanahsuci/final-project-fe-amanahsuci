@@ -37,12 +37,6 @@ const Navbar: React.FC = () => {
                             >
                                 Home
                             </Link>
-                            <Link 
-                                href="/faq" 
-                                className="text-gray-100 hover:text-gray-400 text-sm font-medium ransition-all duration-200"
-                            >
-                                FAQ
-                            </Link>
                             <Link
                                 href="/register" 
                                 className="text-gray-100 text-sm hover:text-gray-400 text-sm font-medium ransition-all duration-200"

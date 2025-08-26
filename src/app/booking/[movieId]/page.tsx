@@ -186,7 +186,6 @@ const BookingPage = () => {
           </div>
         </div>
 
-        {/* Proceed Button - Below Cinema Showtimes */}
         {selectedShowtime && (
           <div className="mt-8 mb-16 flex justify-center">
             <button

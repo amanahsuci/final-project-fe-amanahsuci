@@ -57,7 +57,7 @@ const MovieCard: React.FC<MovieCardProps> = ({
                     </Link>
                 </div>
                 <div className={`absolute top-2 right-2 px-2 py-1 rounded-full text-white text-xs font-semibold ${getRatingColor(movie.rating ?? '')}`}>
-                {movie.rating}
+                    {movie.rating}
                 </div>
             </div>
         </div>

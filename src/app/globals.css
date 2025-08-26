@@ -53,7 +53,7 @@
 
 :root {
   --radius: 0.625rem;
-  
+
   /* Slate Theme - Light Mode */
   --background: oklch(0.985 0.002 247.858);
   --foreground: oklch(0.129 0.014 257.481);
@@ -153,23 +153,23 @@
   .cinema-bg-light {
     background: var(--cinema-bg-gradient);
   }
-  
+
   .cinema-bg-dark {
     background: var(--cinema-bg-gradient);
   }
-  
+
   .glass-effect-light {
     background: var(--cinema-glass-light);
     backdrop-filter: blur(12px);
     border: 1px solid var(--cinema-glass-border-light);
   }
-  
+
   .glass-effect-dark {
     background: var(--cinema-glass-dark);
     backdrop-filter: blur(12px);
     border: 1px solid var(--cinema-glass-border-dark);
   }
-  
+
   .text-gradient {
     background: linear-gradient(135deg, 
       oklch(0.488 0.243 264.376), 
@@ -179,7 +179,7 @@
     background-clip: text;
     -webkit-text-fill-color: transparent;
   }
-  
+
   .text-gradient-dark {
     background: linear-gradient(135deg, 
       oklch(0.835 0.006 252.096), 
@@ -204,12 +204,12 @@
     transition: all 200ms ease;
     border: none;
   }
-  
+
   .btn-primary:hover {
     transform: translateY(-1px);
     box-shadow: 0 10px 25px rgba(73, 69, 229, 0.3);
   }
-  
+
   .movie-card {
     background: var(--cinema-glass-light);
     backdrop-filter: blur(12px);
@@ -218,21 +218,21 @@
     transition: all 300ms ease;
     overflow: hidden;
   }
-  
+
   .dark .movie-card {
     background: var(--cinema-glass-dark);
     border: 1px solid var(--cinema-glass-border-dark);
   }
-  
+
   .movie-card:hover {
     transform: translateY(-4px) scale(1.02);
     box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
   }
-  
+
   .dark .movie-card:hover {
     box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
   }
-  
+
   .nav-button {
     width: 3rem;
     height: 3rem;
@@ -244,31 +244,31 @@
     align-items: center;
     justify-content: center;
   }
-  
+
   .nav-button:enabled {
     border-color: oklch(0.488 0.243 264.376);
     color: oklch(0.488 0.243 264.376);
     background: var(--cinema-glass-light);
     box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
   }
-  
+
   .dark .nav-button:enabled {
     border-color: oklch(0.696 0.17 162.48);
     color: oklch(0.696 0.17 162.48);
     background: var(--cinema-glass-dark);
   }
-  
+
   .nav-button:enabled:hover {
     background: oklch(0.488 0.243 264.376);
     color: oklch(0.972 0.007 247.858);
     box-shadow: 0 8px 20px rgba(73, 69, 229, 0.3);
   }
-  
+
   .dark .nav-button:enabled:hover {
     background: oklch(0.696 0.17 162.48);
     color: oklch(0.129 0.014 257.481);
   }
-  
+
   .nav-button:disabled {
     border-color: oklch(0.529 0.015 252.096);
     color: oklch(0.529 0.015 252.096);
@@ -276,7 +276,7 @@
     cursor: not-allowed;
     opacity: 0.5;
   }
-  
+
   .dark .nav-button:disabled {
     border-color: oklch(0.651 0.011 252.096);
     color: oklch(0.651 0.011 252.096);

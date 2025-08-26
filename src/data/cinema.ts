@@ -2,23 +2,23 @@ import { CinemaType, ShowTime, Cinema } from '../types';
 
 const cinemaTypes: CinemaType[] = [
     {
-        id: '2d',
-        name: '2D',
+        id: 'Reguler',
+        name: 'Reguler',
         price: 45000,
         totalSeats: 120,
         rows: 10, // A-J
         seatsPerRow: 12
     },
     {
-        id: '3d',
-        name: '3D',
+        id: 'IMAX',
+        name: 'IMAX',
         price: 65000,
         totalSeats: 80,
         rows: 8, // A-H
         seatsPerRow: 10
     },
     {
-        id: 'premier',
+        id: 'Premier',
         name: 'Premier',
         price: 85000,
         totalSeats: 32,
@@ -27,25 +27,19 @@ const cinemaTypes: CinemaType[] = [
     }
 ];
 
+const createShowtimes = (times: string[], cinemaType: CinemaType): ShowTime[] => {
+    return times.map((time) => ({
+        id: `${cinemaType.id}-${time}`, 
+        time,
+        cinemaType: cinemaType.id,
+        availableSeats: cinemaType.totalSeats
+    }));
+};
+
 const showtimes: ShowTime[] = [
-    // 2D showtimes
-    { id: '2d-10:00', time: '10:00', cinemaType: '2d', availableSeats: 120 },
-    { id: '2d-13:00', time: '13:00', cinemaType: '2d', availableSeats: 120 },
-    { id: '2d-16:00', time: '16:00', cinemaType: '2d', availableSeats: 120 },
-    { id: '2d-19:00', time: '19:00', cinemaType: '2d', availableSeats: 120 },
-    { id: '2d-22:00', time: '22:00', cinemaType: '2d', availableSeats: 120 },
-    
-    // 3D showtimes
-    { id: '3d-11:00', time: '11:00', cinemaType: '3d', availableSeats: 80 },
-    { id: '3d-14:00', time: '14:00', cinemaType: '3d', availableSeats: 80 },
-    { id: '3d-17:00', time: '17:00', cinemaType: '3d', availableSeats: 80 },
-    { id: '3d-20:00', time: '20:00', cinemaType: '3d', availableSeats: 80 },
-    
-    // Premier showtimes
-    { id: 'premier-12:00', time: '12:00', cinemaType: 'premier', availableSeats: 24 },
-    { id: 'premier-15:00', time: '15:00', cinemaType: 'premier', availableSeats: 24 },
-    { id: 'premier-18:00', time: '18:00', cinemaType: 'premier', availableSeats: 24 },
-    { id: 'premier-21:00', time: '21:00', cinemaType: 'premier', availableSeats: 24 }
+    ...createShowtimes(['10:00', '13:00', '16:00', '19:00', '22:00'], cinemaTypes[0]), // Reguler
+    ...createShowtimes(['11:00', '14:00', '17:00', '20:00'], cinemaTypes[1]),          // IMAX
+    ...createShowtimes(['12:00', '15:00', '18:00', '21:00'], cinemaTypes[2]),          // Premier
 ];
 
 const cinemas: Cinema[] = [

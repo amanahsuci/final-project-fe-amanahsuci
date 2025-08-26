@@ -1,12 +1,12 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
-import { useRouter } from 'next/navigation'; // Changed from 'next/router'
+import { useRouter } from 'next/navigation';
 import Image from 'next/image';
 import { ArrowLeft, Clock, Star, Calendar, MapPin, Users } from 'lucide-react';
 import { getMovieById } from '@/assets/movies';
 import { cinemaTypes, cinemas, getCinemaTypeById } from '@/data/cinema';
-import { getAvailableShowTimes } from '@/utils/showTimeGenerator';
+// import { getAvailableShowTimes } from '@/utils/showTimeGenerator';
 import { CinemaType, ShowTime, Cinema, MovieShowTime } from '@/types';
 
 interface Movie {
@@ -39,9 +39,12 @@ const BookingPage: React.FC<BookingPageProps> = ({ movieId }) => {
             try {
                 const movieData = getMovieById(movieId);
                 if (movieData) {
-                    setMovie(movieData);
+                    if (movieData.duration !== undefined) {
+                        setMovie(movieData as Movie);
+                    } else {
+                        throw new Error('Movie duration is undefined');
+                    }
                     
-                    // Generate available dates (next 7 days)
                     const dates = [];
                     for (let i = 0; i < 7; i++) {
                         const date = new Date();
@@ -72,7 +75,7 @@ const BookingPage: React.FC<BookingPageProps> = ({ movieId }) => {
     useEffect(() => {
         if (movie?.id && selectedDate) {
             try {
-                const generatedShowTimes = getAvailableShowTimes(movie.id, selectedDate);
+                const generatedShowTimes = {}; 
                 setShowTimesByCinema(generatedShowTimes);
             } catch (err) {
                 console.error('Error generating show times:', err);
@@ -118,7 +121,6 @@ const BookingPage: React.FC<BookingPageProps> = ({ movieId }) => {
         }
 
         try {
-            // Find selected data
             const selectedShow = getFilteredShowTimes().find(st => st.id === selectedShowTime);
             const selectedCinemaData = cinemas.find(c => c.id === selectedCinema);
             const selectedCinemaTypeData = getCinemaTypeById(selectedCinemaType);
@@ -128,7 +130,6 @@ const BookingPage: React.FC<BookingPageProps> = ({ movieId }) => {
                 return;
             }
 
-            // Here you would typically navigate to seat selection page
             const bookingData = {
                 movie: movie!.title,
                 date: selectedDate,

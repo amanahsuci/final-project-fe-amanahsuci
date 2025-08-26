@@ -98,9 +98,9 @@ const BookingSeatPage = () => {
 
     const getSeatColor = (status: Seat['status']) => {
         switch (status) {
-        case 'available': return 'bg-gray-200 hover:bg-blue-200 cursor-pointer';
-        case 'selected': return 'bg-blue-500 cursor-pointer';
-        case 'booked': return 'bg-red-400 cursor-not-allowed';
+        case 'available': return 'bg-stone-400 hover:bg-stone-300 hover:text-stone-500 cursor-pointer';
+        case 'selected': return 'bg-stone-600 cursor-pointer';
+        case 'booked': return 'bg-slate-700 cursor-not-allowed';
         default: return 'bg-gray-200';
         }
     };
@@ -144,7 +144,6 @@ const BookingSeatPage = () => {
     return (
         <div className="min-h-screen bg-black py-8">
             <div className="max-w-4xl mx-auto px-4">
-                {/* Header */}
                 <div className="bg-stone-200 shadow-md p-6 mb-6">
                     <button 
                         onClick={() => router.back()}
@@ -171,23 +170,6 @@ const BookingSeatPage = () => {
 
                 {/* Seat Layout */}
                 <div className="bg-stone-200 shadow-md p-6 mb-6 isolate">
-                    <div className="mb-6">
-                        <div className="flex justify-center space-x-6 text-sm">
-                            <div className="flex items-center">
-                                <div className="w-4 h-4 bg-gray-200 rounded-sm mr-2"></div>
-                                <span className="text-stone-500">Available</span>
-                            </div>
-                            <div className="flex items-center">
-                                <div className="w-4 h-4 bg-blue-500 rounded-sm mr-2"></div>
-                                <span className="text-stone-500">Selected</span>
-                            </div>
-                            <div className="flex items-center">
-                                <div className="w-4 h-4 bg-red-400 rounded-sm mr-2"></div>
-                                <span className="text-stone-500">Booked</span>
-                            </div>
-                        </div>
-                    </div>
-
                     <div className="overflow-x-auto">
                         <div className="inline-block min-w-full">
                         {rows.map(row => (
@@ -210,7 +192,7 @@ const BookingSeatPage = () => {
                                         className={`
                                             w-8 h-8 rounded-sm text-xs font-medium transition-colors duration-200
                                             ${seat ? getSeatColor(seat.status) : 'bg-gray-200'}
-                                            ${seat?.status === 'selected' ? 'text-white' : 'text-gray-700'}
+                                            ${seat?.status === 'selected' ? 'text-stone-100' : 'text-stone-200'}
                                         `}
                                         disabled={seat?.status === 'booked'}
                                         >
@@ -230,12 +212,28 @@ const BookingSeatPage = () => {
                         ))}
                         </div>
                     </div>
+
+                    <div className="mt-6">
+                        <div className="flex justify-center space-x-6 text-sm">
+                            <div className="flex items-center">
+                                <div className="w-4 h-4 bg-stone-400 rounded-sm mr-2"></div>
+                                <span className="text-stone-500">Available</span>
+                            </div>
+                            <div className="flex items-center">
+                                <div className="w-4 h-4 bg-stone-600 rounded-sm mr-2"></div>
+                                <span className="text-stone-500">Selected</span>
+                            </div>
+                            <div className="flex items-center">
+                                <div className="w-4 h-4 bg-slate-700 rounded-sm mr-2"></div>
+                                <span className="text-stone-500">Booked</span>
+                            </div>
+                        </div>
+                    </div>
                 </div>
 
                 {/* Booking Summary */}
                 <div className="bg-stone-200 shadow-md p-6">
                 <h2 className="text-xl font-bold text-stone-600 mb-4">Order Summary</h2>
-                
                 <div className="space-y-2 mb-4 text-stone-600">
                     <div className="flex justify-between">
                         <span>Selected Seats:</span>
